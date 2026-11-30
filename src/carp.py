@@ -32,7 +32,7 @@ class Carp:
         }
         
         self.capture = self.utility.set_capture(self.proband_id)
-        sample_id = r"(?:WGS_EX\d{7}|TwEx\d*_EX\d{7})"
+        sample_id = r"(?:WGS_EX[0-9A-Z]{7}|TwEx\d*_EX[0-9A-Z]{7})"
         self.vcf_regex = (
             rf"^(?!.*gnomad_filtered)"
             rf"(?=.*(?:^|-){re.escape(self.proband_id)}(?:-|\.vcf\.gz$))"
