@@ -14,7 +14,7 @@ workflow Carp {
         String outPrefix = ""
         File cytobands = "dx://project-G729Kkj4fq4Q9X1BPy0807bK:file-GGbXZvQ4fq4pKZZ54kQ3QBKB"
         File iscaRegions = "dx://project-G729Kkj4fq4Q9X1BPy0807bK:file-J6PKpK84fq4gqYJV4ff3XKFz"
-        String dockerCarp = "dx://project-G729Kkj4fq4Q9X1BPy0807bK:file-J8Kf8Xj4fq4zfky9V8jX70Qq"
+        String dockerCarp = "dx://project-G729Kkj4fq4Q9X1BPy0807bK:file-JG6jgxj4fq4p7YqJFxF8yxP2"
     }
 
     String defaultPrefix = if outPrefix == "" then family else outPrefix
