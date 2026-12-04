@@ -344,3 +344,8 @@ class Test(unittest.TestCase):
 
         carp = Carp(self.args)
         self.assertEqual(str(carp.vcfFile), "/mnt/data1/resources/test_data/carp/WGS_EX00HG002-WGS_EX00HG003-WGS_EX00HG004.vcf.gz")
+
+        self.args.proband_id = "WGS_EXNA12878A"
+
+        carp = Carp(self.args)
+        self.assertEqual(str(carp.vcfFile), "/mnt/data1/resources/test_data/carp/WGS_EXNA12878A.vcf.gz")
