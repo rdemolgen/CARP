@@ -26,6 +26,10 @@ workflow Carp {
             folderPath=folderPath
     }
 
+    Array[File] arrCnvs = findCarpFiles.arrCnvs
+    Array[File] arrData = findCarpFiles.arrData
+    Array[File] vcf = findCarpFiles.vcf
+
     call runCarp {
         input:
             arrayCnvs=findCarpFiles.arrCnvs,
@@ -56,48 +60,52 @@ task findCarpFiles {
         String folderPath
     }
 
-    String validFolderPath = sub(folderPath, "/?$", "/")
+    String validFolderPath = sub(folderPath, "\\/?$", "") + "/"
 
     command <<<
         set -euo pipefail
 
-        mkdir arrCnvs
-        mkdir arrData
-        mkdir vcf
-
         for f in $(dx find data \
             --path ~{pipelineProject}:~{validFolderPath} \
             --name "cnvs_*.20000" \
-            --brief); do \
-            dx download $f -o arrCnvs/; \
+            --brief); do
+                echo "dx://$f" >> arrCnvs.txt
         done
 
         for f in $(dx find data \
             --path ~{pipelineProject}:~{validFolderPath} \
             --name "*coverageBinner6.20000.data" \
-            --brief); do \
-            dx download $f -o arrData/; \
+            --brief); do
+                echo "dx://$f" >> arrData.txt
         done            
 
         for f in $(dx find data \
             --path ~{pipelineProject}:~{validFolderPath}vcf \
             --name "*.vcf.gz" \
-            --brief); do \
-            dx download $f -o vcf/; \
+            --brief); do
+                filename=`dx describe $f --json | jq -r .name`
+                vcfRe="^(-?WGS_EX[0-9A-Za-z]{7}){1,4}\.vcf\.gz$"
+                if [[ "$filename" =~ $vcfRe ]]; then
+                    echo "$filename matches"
+                    echo "dx://$f" >> vcf.txt
+                    echo "finding associated index file"
+                    tbiFile=`dx find data --path ~{pipelineProject}:~{validFolderPath} --name "${filename}.tbi" --brief`
+                    echo "dx://$tbiFile" >> vcf.txt
+                fi
         done
 
-        for f in $(dx find data \
-            --path ~{pipelineProject}:~{validFolderPath}vcf \
-            --name "*.vcf.gz.tbi" \
-            --brief); do \
-            dx download $f -o vcf/; \
-        done
+        if [[ $(cat "vcf.txt" | wc -l) -ne 2 ]]; then
+            echo "incorrect number of files found for the family VCF and/or TBI, please investigate:"
+            cat vcf.txt
+            # force workflow failure
+            rm vcf.txt
+        fi
     >>>
 
     output {
-        Array[File] arrCnvs = glob("arrCnvs/*")
-        Array[File] arrData = glob("arrData/*")
-        Array[File] vcf = glob("vcf/*")
+        Array[String] arrCnvs = read_lines("arrCnvs.txt")
+        Array[String] arrData = read_lines("arrData.txt")
+        Array[String] vcf = read_lines("vcf.txt")
     }
 }
 
